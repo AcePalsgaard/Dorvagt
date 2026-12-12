@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+phonenumbers
+psycopg[binary]
+python-multipart
+# Play Integrity (auth.py)
+google-auth
+requests
+httpx
+# tests
+pytest

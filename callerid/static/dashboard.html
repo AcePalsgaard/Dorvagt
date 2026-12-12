@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dørmand – opkaldslog</title>
+<link rel="stylesheet" href="/dashboard/dash.css">
+</head>
+<body>
+<header class="top">
+  <h1>Dørmand <span class="sub">opkaldslog</span></h1>
+  <form id="search" role="search">
+    <input id="q" type="search" inputmode="tel" placeholder="Søg nummer" aria-label="Søg nummer">
+  </form>
+  <a href="/">Offentlig oversigt</a>
+</header>
+
+<section class="overview">
+  <div class="summary">
+    <p id="sentence">Henter …</p>
+    <p class="muted" id="retention"></p>
+    <div class="range" role="group" aria-label="Periode">
+      <button data-days="7">7 dage</button><button data-days="30" aria-pressed="true">30 dage</button><button data-days="90">90 dage</button><button data-days="180">180 dage</button>
+    </div>
+  </div>
+  <figure class="chart">
+    <svg id="chart" role="img" aria-label="Opkald pr. dag"></svg>
+    <figcaption class="legend" id="legend"></figcaption>
+  </figure>
+  <div class="top-numbers">
+    <h2>Ringer oftest</h2>
+    <ol id="top"></ol>
+  </div>
+</section>
+
+<main class="work">
+  <section class="log">
+    <form id="filters" class="filters">
+      <fieldset class="verdicts">
+        <legend>Vurdering</legend>
+        <label><input type="checkbox" name="v" value="spam" checked> <span class="v-spam">spam</span></label>
+        <label><input type="checkbox" name="v" value="suspicious" checked> <span class="v-suspicious">mistænkelig</span></label>
+        <label><input type="checkbox" name="v" value="unknown" checked> <span class="v-unknown">ukendt</span></label>
+        <label><input type="checkbox" name="v" value="safe" checked> <span class="v-safe">ok</span></label>
+      </fieldset>
+      <label>Kilde
+        <select name="src"><option value="call">Opkald</option><option value="manual">Manuelle opslag</option><option value="all">Alle</option></select>
+      </label>
+      <label>Fra <input type="date" name="since"></label>
+      <label>Til <input type="date" name="until"></label>
+    </form>
+    <p class="muted" id="count"></p>
+    <table>
+      <thead><tr><th>Tid</th><th>Nummer</th><th>Vurdering</th><th class="hide-s">Begrundelse</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="pager"><button id="more" class="plain" hidden>Vis flere</button></p>
+  </section>
+
+  <aside class="detail" id="detail" hidden>
+    <div class="detail-head">
+      <h2 id="d-num"></h2>
+      <button class="plain" id="d-close" aria-label="Luk">Luk</button>
+    </div>
+    <p id="d-verdict"></p>
+    <dl id="d-facts"></dl>
+    <p id="d-assess"></p>
+    <div class="actions" id="d-actions"></div>
+    <h3>Slå op andre steder</h3>
+    <ul class="ext" id="d-links"></ul>
+    <h3>Historik</h3>
+    <table class="compact"><tbody id="d-calls"></tbody></table>
+  </aside>
+</main>
+<script src="/dashboard/chart.js"></script>
+<script src="/dashboard/dash.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+[Unit]
+Description=callerid API (local caller-ID/spam lookup)
+After=network-online.target
+
+[Service]
+WorkingDirectory=/home/ace/claude/services/callerid
+EnvironmentFile=%h/.config/callerid/env
+ExecStart=/home/ace/claude/services/callerid/.venv/bin/uvicorn callerid.app:app --host 0.0.0.0 --port 8099 --proxy-headers
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

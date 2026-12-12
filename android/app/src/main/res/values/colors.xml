@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same palette family as MG4Control: flat cards with a border, tinted status pills. -->
+<resources>
+    <color name="bg">#FFF2F5FA</color>
+    <color name="card">#FFFFFFFF</color>
+    <color name="section">#FFEEF2F8</color>
+    <color name="border">#FFD5DEEA</color>
+    <color name="text">#FF101826</color>
+    <color name="text_2">#FF556274</color>
+    <color name="text_lo">#FF7A8699</color>
+    <color name="accent">#FF1F5FC4</color>
+    <color name="accent_dim">#FFDCE8FB</color>
+    <color name="on_accent">#FFFFFFFF</color>
+    <color name="ok">#FF16A34A</color>
+    <color name="ok_dim">#FFDCFCE7</color>
+    <color name="warn">#FFD97706</color>
+    <color name="warn_dim">#FFFEF3C7</color>
+    <color name="danger">#FFE11D48</color>
+    <color name="danger_dim">#FFFFE4E6</color>
+    <color name="icon_bg">#FF101826</color>
+</resources>

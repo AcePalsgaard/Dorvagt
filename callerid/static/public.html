@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dørmand – spamopkald</title>
+<meta name="description" content="Samlet statistik over opkald, som Dørmand har vurderet, og numre der er afvist som spam.">
+<link rel="stylesheet" href="/dashboard/dash.css">
+</head>
+<body class="public">
+<header class="top">
+  <h1>Dørmand <span class="sub">spamopkald</span></h1>
+</header>
+<main class="pub">
+  <p class="lead">Dørmand er et privat opkaldsfilter. Det slår ukendte numre op i Digitaliseringsstyrelsens Nummerregister, før telefonen ringer. Siden viser de samlede tal. Enkelte opkald og almindelige numre vises ikke.</p>
+
+  <section>
+    <div class="range" role="group" aria-label="Periode">
+      <button data-days="7">7 dage</button><button data-days="30" aria-pressed="true">30 dage</button><button data-days="90">90 dage</button><button data-days="180">180 dage</button>
+    </div>
+    <p id="sentence" class="big">Henter …</p>
+    <figure class="chart">
+      <svg id="chart" role="img" aria-label="Opkald pr. dag"></svg>
+      <figcaption class="legend" id="legend"></figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Numre afvist som spam</h2>
+    <p class="muted">Kun numre, hvor nummerserien ikke er tildelt nogen (typisk forfalskede afsendernumre), eller som kommer fra landekoder kendt for svindel med tilbageringning.</p>
+    <table>
+      <thead><tr><th>Nummer</th><th>Opkald</th><th class="hide-s">Seneste</th><th>Hvorfor</th></tr></thead>
+      <tbody id="spam"></tbody>
+    </table>
+  </section>
+
+  <p class="muted foot">Data: <a href="https://nummerregister.sdfi.dk/">Nummerregistret</a> (CC0). Opkald gemmes højst 180 dage.</p>
+</main>
+<script src="/dashboard/chart.js"></script>
+<script src="/dashboard/public.js"></script>
+</body>
+</html>

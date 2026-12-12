@@ -1,0 +1,8 @@
+<!-- Themed (monochrome) icon: the doorman silhouette only. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M39,86c0,-12 6.5,-18 15,-18s15,6 15,18z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,49a7,7 0,1 1,0 14a7,7 0,1 1,0 -14z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M43,38.5Q54,35 65,38.5L62.5,46H45.5z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M45,47.5H63q0,2.5 -4,2.5H49q-4,0 -4,-2.5z"/>
+</vector>

@@ -1,0 +1,9 @@
+[Unit]
+Description=callerid: import Nummerregister CSV
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/ace/claude/services/callerid
+EnvironmentFile=%h/.config/callerid/env
+ExecStart=/home/ace/claude/services/callerid/.venv/bin/python -m callerid.importer
