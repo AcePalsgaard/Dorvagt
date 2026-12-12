@@ -32,6 +32,7 @@ class AboutActivity : BaseActivity() {
                 }
             }
             kvRow(app, getString(R.string.about_developer), "Christian Münster, rhea.dk")
+            kvRow(app, getString(R.string.about_contact), AppLinks.SUPPORT_EMAIL)
             app.addView(secondaryButton(getString(R.string.how_btn), c(R.color.accent)) {
                 startActivity(Intent(this, HowActivity::class.java))
             }, lp(top = 14))
@@ -62,6 +63,10 @@ class AboutActivity : BaseActivity() {
             legal.addView(divider())
             legal.addView(linkRow(getString(R.string.terms), "rhea.dk/terms_callerid") {
                 open(AppLinks.TERMS_URL)
+            })
+            legal.addView(divider())
+            legal.addView(linkRow(getString(R.string.about_website), "rhea.dk/apps/dormand") {
+                open(AppLinks.WEBSITE_URL)
             })
             legal.addView(divider())
             legal.addView(linkRow(getString(R.string.register_name), getString(R.string.register_sub)) {

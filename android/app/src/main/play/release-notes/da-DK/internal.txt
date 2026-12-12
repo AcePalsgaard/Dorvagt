@@ -1,1 +1,1 @@
-Din blok- og tilladliste er nu din egen og deles ikke med andre brugere.
+Ny Om-skærm med kildekode på GitHub, datakilde og udvikler.

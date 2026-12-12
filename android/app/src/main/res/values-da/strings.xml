@@ -43,6 +43,8 @@
     <string name="how_note">Kan serveren ikke nås, ringer opkaldet igennem som normalt. Dit eget nummer og dine kontakter bliver aldrig sendt.</string>
     <string name="about_version">Version</string>
     <string name="about_developer">Udvikler</string>
+    <string name="about_contact">Kontakt</string>
+    <string name="about_website">Hjemmeside</string>
     <string name="about_legal">Juridisk</string>
     <string name="privacy">Privatlivspolitik</string>
     <string name="terms">Vilkår</string>
