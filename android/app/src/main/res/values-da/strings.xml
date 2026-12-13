@@ -3,7 +3,7 @@
     <string name="tagline">Spamfilter for opkald fra ukendte numre</string>
     <string name="menu_settings">Indstillinger</string>
     <string name="menu_account">Konto</string>
-    <string name="menu_about">Om Dørmand</string>
+    <string name="menu_about">Om Dørvagt</string>
     <string name="back">Tilbage</string>
     <string name="activate">Aktivér som spam-app</string>
     <string name="lookup_section">Slå et nummer op</string>
@@ -11,7 +11,7 @@
     <string name="status_active">Aktiv</string>
     <string name="status_inactive">Ikke aktiveret</string>
     <string name="status_checking">Tjekker forbindelsen …</string>
-    <string name="status_choose">Vælg Dørmand som opkalds-ID- og spam-app, så ukendte numre bliver tjekket.</string>
+    <string name="status_choose">Vælg Dørvagt som opkalds-ID- og spam-app, så ukendte numre bliver tjekket.</string>
     <string name="status_not_approved">Appen er ikke godkendt. Se Konto i menuen.</string>
     <string name="status_connected">Forbundet til %1$s</string>
     <string name="status_register">\u0020· register fra %1$s</string>
@@ -28,12 +28,12 @@
     <string name="allowed">Tilladt</string>
     <string name="ask_sms">Spørg hvem det er (sms)</string>
     <string name="ask_short">Spørg hvem det er</string>
-    <string name="what_title">Det gør Dørmand</string>
-    <string name="what_body">Når et nummer, der ikke står i dine kontakter, ringer, tjekker Dørmand det, før telefonen ringer. Spam bliver afvist, og mistænkelige opkald kommer med en advarsel.</string>
+    <string name="what_title">Det gør Dørvagt</string>
+    <string name="what_body">Når et nummer, der ikke står i dine kontakter, ringer, tjekker Dørvagt det, før telefonen ringer. Spam bliver afvist, og mistænkelige opkald kommer med en advarsel.</string>
     <string name="how_btn">Sådan virker appen</string>
     <string name="how_title">Sådan virker appen</string>
     <string name="how1_t">Et nummer ringer</string>
-    <string name="how1_b">Android sender kun opkald fra numre, der ikke står i dine kontakter, til Dørmand. Dine kontakter ringer som normalt.</string>
+    <string name="how1_b">Android sender kun opkald fra numre, der ikke står i dine kontakter, til Dørvagt. Dine kontakter ringer som normalt.</string>
     <string name="how2_t">Nummeret bliver tjekket</string>
     <string name="how2_b">Appen spørger callerid.rhea.dk, der tjekker nummeret mod Digitaliseringsstyrelsens Nummerregister, din blok- og tilladliste og landekoder, der er kendt for svindelopkald.</string>
     <string name="how3_t">Spam bliver stoppet</string>
@@ -114,12 +114,12 @@
     <string name="send_log">Send log</string>
     <string name="help_title">Virker noget ikke?</string>
     <string name="help_body">Send appens log til udvikleren. Den viser, hvad appen gjorde, og hvad serveren svarede. Telefonnumre er skjult. Du ser mailen, før den bliver sendt.</string>
-    <string name="disclaimer">Dørmand er et uafhængigt projekt og har ingen tilknytning til Digitaliseringsstyrelsen eller nogen teleoperatør.</string>
+    <string name="disclaimer">Dørvagt er et uafhængigt projekt og har ingen tilknytning til Digitaliseringsstyrelsen eller nogen teleoperatør.</string>
     <string name="lang_section">Sprog</string>
     <string name="lang_system">Telefonens sprog</string>
     <string name="import_title">Importér blokerede numre</string>
     <string name="import_sub">Fra en fil, en delt liste eller indsat tekst</string>
-    <string name="import_intro">Indsæt numre herunder, vælg en fil (TXT, CSV eller kontakter som VCF), eller del en liste til Dørmand fra en anden app. Numrene kan stå på hver sin linje eller være adskilt af komma eller mellemrum.</string>
+    <string name="import_intro">Indsæt numre herunder, vælg en fil (TXT, CSV eller kontakter som VCF), eller del en liste til Dørvagt fra en anden app. Numrene kan stå på hver sin linje eller være adskilt af komma eller mellemrum.</string>
     <string name="import_system_note">Android lader kun selve telefonappen læse telefonens egen blokeringsliste. Åbn blokeringslisten i din telefonapp, og kopiér numrene hertil, eller eksportér dem, hvis din telefonapp kan.</string>
     <string name="import_pick">Vælg fil</string>
     <string name="import_found">%1$d numre fundet</string>
@@ -163,10 +163,10 @@
     <string name="call_missed">Ubesvaret</string>
     <string name="call_rejected">Afvist</string>
     <string name="about_credit_title">Bygget på åbne data</string>
-    <string name="about_credit_body">Dørmand ville ikke virke uden Nummerregistret, som Digitaliseringsstyrelsen deler som åbne data. Det viser, hvilke nummerserier der er tildelt hvilken operatør, og det er sådan, falske afsendernumre bliver fanget.</string>
+    <string name="about_credit_body">Dørvagt ville ikke virke uden Nummerregistret, som Digitaliseringsstyrelsen deler som åbne data. Det viser, hvilke nummerserier der er tildelt hvilken operatør, og det er sådan, falske afsendernumre bliver fanget.</string>
     <string name="about_credit_thanks">Tak fordi det er delt!</string>
     <string name="about_credit_btn">Se registret</string>
     <string name="about_source_title">Åben kildekode</string>
-    <string name="about_source_body">Hele appen og serveren er open source under MIT-licensen, så alle kan se præcis, hvad Dørmand gør med et nummer.</string>
+    <string name="about_source_body">Hele appen og serveren er open source under MIT-licensen, så alle kan se præcis, hvad Dørvagt gør med et nummer.</string>
     <string name="about_source_btn">Se på GitHub</string>
 </resources>

@@ -1,4 +1,4 @@
-"""Dørmand: internal dashboard at /dashboard (LAN only, no login) and the public overview at /.
+"""Dørvagt: internal dashboard at /dashboard (LAN only, no login) and the public overview at /.
 
 The full log is only served to direct LAN clients. Anything that came through the
 reverse proxy (NPM at config.GATEWAY_IPS, or carrying forwarding headers) is public

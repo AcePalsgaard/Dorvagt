@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Front page illustration: the Dørmand figure from the launcher icon, cropped to the doorway. -->
+<!-- Front page illustration: the Dørvagt figure from the launcher icon, cropped to the doorway. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="54dp" android:height="64dp" android:viewportWidth="46" android:viewportHeight="54.5">
     <group android:translateX="-31" android:translateY="-31.5">

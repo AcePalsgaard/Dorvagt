@@ -44,7 +44,7 @@ def test_dashboard_hidden_from_public(dash):
 
 
 def test_public_page_and_stats(dash):
-    assert "Dørmand" in dash.get("/", headers=VIA_PROXY).text
+    assert "Dørvagt" in dash.get("/", headers=VIA_PROXY).text
     s = dash.get("/public/api/stats?days=7", headers=VIA_PROXY).json()
     assert sum(t["n"] for t in s["totals"]) == 5
     shown = {n["e164"] for n in s["spam_numbers"]}

@@ -29,8 +29,8 @@ android {
         applicationId = "dk.rhea.callerid"
         minSdk = 29
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.8"
+        versionCode = 10
+        versionName = "1.9"
         // Public API address: Cloudflare -> NPM (gateway) -> services:8099.
         buildConfigField("String", "DEFAULT_URL", "\"https://callerid.rhea.dk\"")
         buildConfigField("String", "DEBUG_KEY", "\"\"")

@@ -64,7 +64,7 @@ object AppLog {
     /** Mail intent to the developer with device info and the log in the body. The user sends it. */
     fun sendIntent(ctx: Context): Intent {
         val header = buildString {
-            append("Dørmand ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+            append("Dørvagt ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
             append(if (BuildConfig.DEBUG) " debug\n" else "\n")
             append("Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), ${Build.MANUFACTURER} ${Build.MODEL}\n")
             append("Language: ${Locale.getDefault().toLanguageTag()}\n\n")
@@ -72,7 +72,7 @@ object AppLog {
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "message/rfc822"
             putExtra(Intent.EXTRA_EMAIL, arrayOf(AppLinks.SUPPORT_EMAIL))
-            putExtra(Intent.EXTRA_SUBJECT, "Dørmand log ${BuildConfig.VERSION_NAME}")
+            putExtra(Intent.EXTRA_SUBJECT, "Dørvagt log ${BuildConfig.VERSION_NAME}")
             putExtra(Intent.EXTRA_TEXT, header + read(ctx).takeLast(60_000).ifEmpty { "(empty log)" })
         }
         return Intent.createChooser(send, ctx.getString(R.string.send_log))

@@ -1,1 +1,1 @@
-New About screen with source code on GitHub, data source and developer.
+The app is now called Dørvagt.

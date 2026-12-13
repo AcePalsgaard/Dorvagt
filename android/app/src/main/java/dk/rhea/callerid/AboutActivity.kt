@@ -65,7 +65,7 @@ class AboutActivity : BaseActivity() {
                 open(AppLinks.TERMS_URL)
             })
             legal.addView(divider())
-            legal.addView(linkRow(getString(R.string.about_website), "rhea.dk/apps/dormand") {
+            legal.addView(linkRow(getString(R.string.about_website), "rhea.dk/apps/dorvagt") {
                 open(AppLinks.WEBSITE_URL)
             })
             legal.addView(divider())
