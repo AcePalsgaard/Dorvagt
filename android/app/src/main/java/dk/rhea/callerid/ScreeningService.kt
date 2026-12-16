@@ -53,6 +53,7 @@ class ScreeningService : CallScreeningService() {
             AppLog.i(this, "screen", "$number -> ${v?.verdict ?: "api-error"} (${v?.reason})" +
                 if (v?.verdict == "spam") " reject=${Api.rejectSpam(this)}" else "")
             respondToCall(details, b.build())
+            ScreenedCalls.add(this, number, v?.verdict ?: "unknown")
             Api.warmUp(this)
             if (v != null && v.verdict in setOf("spam", "suspicious")) notify(this, number, v)
         }

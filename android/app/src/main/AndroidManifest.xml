@@ -3,9 +3,21 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Both optional, asked at use, read on the device only (never uploaded) -->
-    <uses-permission android:name="android.permission.READ_CALL_LOG" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+
+    <!-- Package visibility without QUERY_ALL_PACKAGES: the default dialer, a few known caller-ID apps,
+         and apps that offer call screening. Used only on the device to guide the user. -->
+    <queries>
+        <intent><action android:name="android.intent.action.DIAL" /></intent>
+        <intent><action android:name="android.telecom.CallScreeningService" /></intent>
+        <package android:name="com.truecaller" />
+        <package android:name="com.hiya.star" />
+        <package android:name="com.callapp.contacts" />
+        <package android:name="com.eyecon.global" />
+        <package android:name="com.mrnumber.blocker" />
+        <package android:name="com.google.android.dialer" />
+        <package android:name="com.samsung.android.dialer" />
+    </queries>
 
     <application
         android:name=".CallerIdApp"
@@ -29,6 +41,7 @@
         <activity android:name=".SettingsActivity" android:exported="false" />
         <activity android:name=".AccountActivity" android:exported="false" />
         <activity android:name=".AboutActivity" android:exported="false" />
+        <activity android:name=".ConflictsActivity" android:exported="false" />
         <activity android:name=".HowActivity" android:exported="false" />
         <activity android:name=".NumberActivity" android:exported="false" />
         <activity android:name=".HistoryActivity" android:exported="false" />

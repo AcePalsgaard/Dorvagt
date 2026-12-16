@@ -1,1 +1,1 @@
-Appen hedder nu Dørvagt.
+Prøv opkaldsscreening offline fra forsiden. Historikken viser kun opkald screenet af Dørvagt. Appen behøver ikke længere adgang til telefonens opkaldsliste.

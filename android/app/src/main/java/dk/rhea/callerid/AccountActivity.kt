@@ -16,6 +16,35 @@ import kotlin.concurrent.thread
 class AccountActivity : BaseActivity() {
 
     private lateinit var state: LinearLayout
+    private lateinit var deleteResult: android.widget.TextView
+
+    private fun confirmDelete() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.del_btn)
+            .setMessage(R.string.del_confirm)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.del_yes) { _, _ -> doDelete() }
+            .show()
+    }
+
+    private fun doDelete() {
+        deleteResult.setTextColor(c(R.color.text_2))
+        deleteResult.text = getString(R.string.del_working)
+        thread {
+            val n = try { Api.deleteMyData(this) } catch (e: Exception) { null }
+            runOnUiThread {
+                if (n == null) {
+                    deleteResult.setTextColor(c(R.color.danger))
+                    deleteResult.text = getString(R.string.del_failed)
+                } else {
+                    Api.wipeLocal(this)
+                    deleteResult.setTextColor(c(R.color.ok))
+                    deleteResult.text = getString(R.string.del_done, n)
+                    show(null)
+                }
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,9 +62,15 @@ class AccountActivity : BaseActivity() {
             col.addView(sectionLabel(getString(R.string.data)))
             val data = card()
             data.addView(text(getString(R.string.data_body), 14f, c(R.color.text)))
-            data.addView(secondaryButton(getString(R.string.forget), c(R.color.danger)) {
+            data.addView(secondaryButton(getString(R.string.forget), c(R.color.text_2)) {
                 Api.clearSession(this); show(null)
             }, lp(top = 14))
+            data.addView(divider())
+            data.addView(text(getString(R.string.del_body), 14f, c(R.color.text)), lp(top = 12))
+            data.addView(text(getString(R.string.del_limits), 13f, c(R.color.text_lo)), lp(top = 8))
+            deleteResult = text("", 14f, c(R.color.text_2))
+            data.addView(secondaryButton(getString(R.string.del_btn), c(R.color.danger)) { confirmDelete() }, lp(top = 14))
+            data.addView(deleteResult, lp(top = 10))
             col.addView(data)
         }
         show(null)

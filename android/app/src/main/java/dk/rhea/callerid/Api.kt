@@ -229,4 +229,45 @@ object Api {
             }
         }
     }
+
+    /** POST JSON with the app session. */
+    fun postAuthed(ctx: Context, path: String, body: JSONObject) {
+        authed(ctx, 8000) { session ->
+            val conn = URL("${baseUrl(ctx)}$path").openConnection() as HttpURLConnection
+            conn.requestMethod = "POST"
+            conn.connectTimeout = 8000
+            conn.readTimeout = 8000
+            conn.doOutput = true
+            conn.setRequestProperty("Authorization", "Bearer $session")
+            conn.setRequestProperty("Content-Type", "application/json")
+            try {
+                conn.outputStream.use { it.write(body.toString().toByteArray()) }
+                conn.responseCode to Unit
+            } finally {
+                conn.disconnect()
+            }
+        }
+    }
+
+    /** DELETE /me: removes this installation's block/allow lists on the server. Returns the number of entries removed. */
+    fun deleteMyData(ctx: Context): Int = authed(ctx, 10000) { session ->
+        val conn = URL("${baseUrl(ctx)}/me").openConnection() as HttpURLConnection
+        conn.requestMethod = "DELETE"
+        conn.connectTimeout = 10000
+        conn.readTimeout = 10000
+        conn.setRequestProperty("Authorization", "Bearer $session")
+        try {
+            if (conn.responseCode != 200) return@authed conn.responseCode to null
+            val j = JSONObject(conn.inputStream.bufferedReader().readText())
+            200 to (j.optInt("blocked") + j.optInt("allowed"))
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    /** Wipe everything stored on this phone (settings, session, anonymous installation id, log). */
+    fun wipeLocal(ctx: Context) {
+        prefs(ctx).edit().clear().commit()
+        AppLog.clear(ctx)
+    }
 }

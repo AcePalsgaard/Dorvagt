@@ -61,6 +61,13 @@ class MainActivity : BaseActivity() {
         status.addView(activateBtn, lp(top = 14))
         col.addView(status, lp(top = 8))
 
+        val other = card()
+        other.addView(text(getString(R.string.cf_sub), 14f, c(R.color.text_2)))
+        other.addView(secondaryButton(getString(R.string.cf_btn), c(R.color.accent)) {
+            startActivity(Intent(this, ConflictsActivity::class.java))
+        }, lp(top = 12))
+        col.addView(other, lp(top = 12))
+
         // What the app does: illustration, two lines, and the walkthrough.
         val what = card()
         val whatRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -71,6 +78,9 @@ class MainActivity : BaseActivity() {
         whatText.addView(text(getString(R.string.what_body), 14f, c(R.color.text_2)), lp(top = 4))
         whatRow.addView(whatText, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         what.addView(whatRow)
+        what.addView(secondaryButton(getString(R.string.sim_title), c(R.color.accent)) {
+            startActivity(Intent(this, SimulateActivity::class.java))
+        }, lp(top = 12))
         what.addView(secondaryButton(getString(R.string.how_btn), c(R.color.accent)) {
             startActivity(Intent(this, HowActivity::class.java))
         }, lp(top = 14))
@@ -111,6 +121,7 @@ class MainActivity : BaseActivity() {
         super.onResume()
         showRoleState()
         checkHealth()
+        Conflicts.report(this)
     }
 
     // ---- status ----

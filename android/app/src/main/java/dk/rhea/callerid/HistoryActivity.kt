@@ -1,10 +1,7 @@
 package dk.rhea.callerid
 
-import android.Manifest
-import android.content.pm.PackageManager
 import android.graphics.Typeface
 import android.os.Bundle
-import android.provider.CallLog
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
@@ -14,13 +11,28 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import kotlin.concurrent.thread
 
-/**
- * The phone's own call history, grouped by number. Read on the device only; a number is sent to
- * the server only when the user taps it and looks it up.
- */
+import android.content.Context
+import org.json.JSONArray
+
+internal object ScreenedCalls {
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences("screened_calls", Context.MODE_PRIVATE)
+
+    @Synchronized fun read(ctx: Context): JSONArray =
+        runCatching { JSONArray(prefs(ctx).getString("recent", "[]") ?: "[]") }.getOrElse { JSONArray() }
+
+    @Synchronized fun add(ctx: Context, number: String, verdict: String) {
+        val old = read(ctx)
+        val rows = JSONArray().put(JSONArray().put(number).put(System.currentTimeMillis()).put(verdict))
+        for (i in 0 until minOf(old.length(), 99)) rows.put(old.get(i))
+        prefs(ctx).edit().putString("recent", rows.toString()).apply()
+    }
+
+    @Synchronized fun clear(ctx: Context) = prefs(ctx).edit().clear().apply()
+}
+
 class HistoryActivity : BaseActivity() {
 
-    private data class Entry(val number: String, var name: String?, var count: Int, var last: Long, var type: Int)
+    private data class Entry(val number: String, var name: String?, var count: Int, var last: Long, val verdict: String)
 
     private lateinit var content: LinearLayout
     private lateinit var listView: LinearLayout
@@ -34,23 +46,7 @@ class HistoryActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (checkSelfPermission(Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED) loadLog() else askScreen()
-    }
-
-    private fun askScreen() {
-        content.removeAllViews()
-        val card = card()
-        card.addView(text(getString(R.string.history_ask_title), 17f, c(R.color.text), bold = true))
-        card.addView(text(getString(R.string.history_ask_body), 14f, c(R.color.text_2)), lp(top = 6))
-        card.addView(primaryButton(getString(R.string.history_allow)) {
-            requestPermissions(arrayOf(Manifest.permission.READ_CALL_LOG), 5)
-        }, lp(top = 14))
-        content.addView(card, lp(top = 8))
-    }
-
-    override fun onRequestPermissionsResult(code: Int, p: Array<out String>, r: IntArray) {
-        super.onRequestPermissionsResult(code, p, r)
-        if (code == 5 && r.firstOrNull() == PackageManager.PERMISSION_GRANTED) loadLog()
+        loadLog()
     }
 
     private fun loadLog() {
@@ -58,18 +54,13 @@ class HistoryActivity : BaseActivity() {
         content.addView(text(getString(R.string.looking_up), 14f, c(R.color.text_2)), lp(top = 16))
         thread {
             val map = LinkedHashMap<String, Entry>()
-            try {
-                contentResolver.query(CallLog.Calls.CONTENT_URI,
-                    arrayOf(CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME, CallLog.Calls.DATE, CallLog.Calls.TYPE),
-                    null, null, CallLog.Calls.DATE + " DESC")?.use { cur ->
-                    var rows = 0
-                    while (cur.moveToNext() && rows++ < 500) {
-                        val num = cur.getString(0)?.takeIf { it.isNotBlank() } ?: continue
-                        val e = map.getOrPut(num) { Entry(num, cur.getString(1), 0, cur.getLong(2), cur.getInt(3)) }
-                        e.count++
-                    }
-                }
-            } catch (_: Exception) {}
+            val rows = ScreenedCalls.read(this)
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONArray(i) ?: continue
+                val num = row.optString(0)
+                if (num.isBlank()) continue
+                map.getOrPut(num) { Entry(num, null, 0, row.optLong(1), row.optString(2)) }.count++
+            }
             val list = map.values.toList()
             list.forEach { if (it.name.isNullOrBlank()) it.name = Contacts.name(this, it.number) }
             runOnUiThread { entries = list; render() }
@@ -81,6 +72,11 @@ class HistoryActivity : BaseActivity() {
         if (entries.isEmpty()) {
             content.addView(text(getString(R.string.history_empty), 14f, c(R.color.text_2)), lp(top = 16)); return
         }
+        content.addView(secondaryButton(getString(R.string.history_clear), c(R.color.danger)) {
+            ScreenedCalls.clear(this)
+            entries = emptyList()
+            render()
+        }, lp(top = 8))
         val search = EditText(this).apply {
             hint = getString(R.string.history_search)
             inputType = InputType.TYPE_CLASS_TEXT
@@ -109,12 +105,7 @@ class HistoryActivity : BaseActivity() {
         }
         for (e in shown) {
             val pretty = Texts.pretty(e.number) ?: e.number
-            val kind = getString(when (e.type) {
-                CallLog.Calls.MISSED_TYPE -> R.string.call_missed
-                CallLog.Calls.OUTGOING_TYPE -> R.string.call_out
-                CallLog.Calls.REJECTED_TYPE, CallLog.Calls.BLOCKED_TYPE -> R.string.call_rejected
-                else -> R.string.call_in
-            })
+            val kind = Texts.verdict(this, e.verdict)
             val when_ = DateUtils.getRelativeTimeSpanString(e.last, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL

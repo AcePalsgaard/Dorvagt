@@ -10,7 +10,7 @@ import kotlin.concurrent.thread
 
 /**
  * "Simulér opkald": the same lookup and notification as ScreeningService, without a real call.
- * Test numbers (+45 00 00 00 01-04) have a fixed verdict on the server and are logged as src=test.
+ * Test numbers (+45 00 00 00 01-04) use local fixtures.
  * Other numbers are looked up with src=manual, so they don't count as calls.
  */
 class SimulateActivity : BaseActivity() {
@@ -50,7 +50,7 @@ class SimulateActivity : BaseActivity() {
                 visibility = View.GONE
                 setPadding(px(4), px(16), px(4), 0)
             }
-            col.addView(result)
+            col.addView(result, 3)
         }
     }
 
@@ -59,13 +59,16 @@ class SimulateActivity : BaseActivity() {
         result.setTextColor(c(R.color.text_2))
         result.text = getString(R.string.looking_up)
         thread {
-            val v = try {
+            val sample = TEST.firstOrNull { it.first == number }
+            val v = if (sample != null) {
+                Verdict(sample.second, number, null, null, null)
+            } else try {
                 Api.lookup(this, number, 5000, src = "manual")
             } catch (e: Exception) {
                 AppLog.w(this, "simulate", "lookup failed: $e")
                 null
             }
-            AppLog.i(this, "simulate", "$number -> ${v?.verdict ?: "api-error"}")
+            if (sample == null) AppLog.i(this, "simulate", "$number -> ${v?.verdict ?: "api-error"}")
             val (msg, color) = when (v?.verdict) {
                 null -> R.string.sim_failed to R.color.text_2
                 "spam" -> (if (Api.rejectSpam(this)) R.string.sim_rejected else R.string.sim_silenced) to R.color.danger
@@ -74,7 +77,7 @@ class SimulateActivity : BaseActivity() {
             }
             if (v != null && v.verdict in setOf("spam", "suspicious")) ScreeningService.notify(this, number, v)
             runOnUiThread {
-                result.text = getString(msg)
+                result.text = if (sample == null) getString(msg) else "$number · ${getString(msg)}"
                 result.setTextColor(c(color))
             }
         }
