@@ -1,1 +1,1 @@
-Block spam calls and get a warning when a call looks suspicious.
+Check Danish numbers, get warnings about suspicious calls and block spam.

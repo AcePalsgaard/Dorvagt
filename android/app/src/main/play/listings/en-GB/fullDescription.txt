@@ -1,7 +1,19 @@
-Call Bouncer checks numbers outside your contacts before your phone rings. It uses the Danish Number Register and your own lists of blocked and allowed numbers.
+An unfamiliar number could be a potential employer or a spam caller. Call Bouncer helps you decide whether to pick up.
 
-Choose whether to reject spam calls or let them ring silently. Suspicious calls ring with a warning so you can decide whether to answer. If the server is unavailable, calls ring as usual.
+Choose Call Bouncer as your caller ID and spam app in Android. You can keep using your usual phone app.
 
-Try four offline examples from the home screen. To screen real calls, select Call Bouncer as your caller ID and spam app in Android. The incoming number is sent to callerid.rhea.dk for checking. History shows only calls screened by the app. It does not need access to your phone’s call log.
+• Choose whether to reject spam calls or let them ring silently.
+• Get a warning about suspicious calls when notifications are on.
+• Look up a number and choose whether to block or allow it.
+• Review calls that Call Bouncer has checked or try four offline examples.
 
-Privacy policy: https://rhea.dk/privacy-policy_callerid
+From version 1.14, you can pause screening from the home screen. You can also switch on Contacts only. This rejects calls from visible numbers outside your contacts unless you’ve allowed them in the app.
+
+How number checks work
+
+Call Bouncer sends the number to callerid.rhea.dk. The service checks it against sources including the Danish Number Register and your own lists of blocked and allowed numbers. If the check fails, Call Bouncer lets the call ring, even with Contacts only switched on.
+
+Android does not pass calls from hidden numbers to Call Bouncer. Check your phone app’s settings if you want to block them.
+
+Privacy policy
+https://rhea.dk/privacy-policy_callerid

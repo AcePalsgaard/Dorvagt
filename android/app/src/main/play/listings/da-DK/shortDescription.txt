@@ -1,1 +1,1 @@
-Stop spamopkald, og få en advarsel, når et opkald virker mistænkeligt.
+Tjek danske numre, få advarsler om mistænkelige opkald og afvis spam.
