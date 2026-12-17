@@ -71,7 +71,7 @@ class MainActivity : BaseActivity() {
         // What the app does: illustration, two lines, and the walkthrough.
         val what = card()
         val whatRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        whatRow.addView(ImageView(this).apply { setImageResource(R.drawable.ill_doorman) },
+        whatRow.addView(ImageView(this).apply { setImageResource(R.mipmap.ic_launcher) },
             LinearLayout.LayoutParams(px(64), px(64)).apply { rightMargin = px(14) })
         val whatText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         whatText.addView(text(getString(R.string.what_title), 16f, c(R.color.text), bold = true))

@@ -1,10 +1,10 @@
-# Dørvagt 1.12 · Google Play review
+# Dørvagt / Call Bouncer 1.13 · Google Play review
 
-Package dk.rhea.callerid · version code 13
+Package dk.rhea.callerid · version code 14
 
 ## Reviewer instructions
 
-Open Dørvagt and tap **Demo • Simulate a call** on the home screen.
+Open Call Bouncer (Dørvagt) and tap **Demo • Simulate a call** on the home screen.
 No sign-in, phone role or contacts permission is needed for these four examples.
 Allow notifications if you want to see the alert as well as the on-screen result.
 

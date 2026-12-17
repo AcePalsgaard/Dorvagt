@@ -1,0 +1,7 @@
+Dørvagt tjekker numre uden for dine kontakter, før telefonen ringer. Appen bruger blandt andet det danske Nummerregister og dine egne lister over blokerede og tilladte numre.
+
+Vælg, om spamopkald skal afvises eller ringe lydløst. Ved mistænkelige opkald får du en advarsel og kan selv vælge, om du vil svare. Hvis serveren ikke kan nås, ringer telefonen som normalt.
+
+Prøv fire eksempler offline fra forsiden. For at tjekke rigtige opkald skal du vælge Dørvagt som din app til opkalds-id og spam i Android. Det nummer, der ringer, sendes til callerid.rhea.dk for at blive tjekket. Historikken viser kun opkald, som Dørvagt har behandlet. Appen kræver ikke adgang til telefonens opkaldslog.
+
+Privatlivspolitik: https://rhea.dk/privacy-policy_callerid

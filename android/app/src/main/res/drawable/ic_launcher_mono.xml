@@ -1,8 +1,5 @@
-<!-- Themed (monochrome) icon: the doorman silhouette only. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M39,86c0,-12 6.5,-18 15,-18s15,6 15,18z"/>
-    <path android:fillColor="#FFFFFFFF" android:pathData="M54,49a7,7 0,1 1,0 14a7,7 0,1 1,0 -14z"/>
-    <path android:fillColor="#FFFFFFFF" android:pathData="M43,38.5Q54,35 65,38.5L62.5,46H45.5z"/>
-    <path android:fillColor="#FFFFFFFF" android:pathData="M45,47.5H63q0,2.5 -4,2.5H49q-4,0 -4,-2.5z"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M54 23 L80 33 V51 Q80 73 54 85 Q28 73 28 51 V33 ZM54 30 L74 38 V51 Q74 69 54 78 Q34 69 34 51 V38 Z"/>
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M39 44 L44 39 Q46 37 48 40 L52 48 Q53 50 51 51 L48 54 Q51 59 56 61 L59 58 Q60 56 62 57 L69 61 Q71 62 69 65 L65 69 Q63 71 59 70 Q43 65 38 48 Q37 46 39 44 Z"/>
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M55 45 L58 42 L61 45 L68 37 L71 40 L61 51 Z"/>
 </vector>
