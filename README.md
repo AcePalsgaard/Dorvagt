@@ -2,6 +2,10 @@
 
 Local caller-ID/spam API (FastAPI + SQLite) on Digitaliseringsstyrelsens Nummerregister (CC0), plus an Android CallScreeningService app (`android/`).
 
+[Watch the Dørvagt 1.12 demo](https://rhea.dk/dorvagt-1.12-demo.mp4) · [Test instructions](android/PLAY_REVIEW.md)
+
+The 36-second walkthrough shows four offline simulations on Android 10. No live calls were made.
+
 ## Install (services)
 ```bash
 sudo apt install python3.14-venv   # once
