@@ -1,0 +1,1 @@
+A simpler home screen with quick controls. Pause screening or turn on Contacts only. Numbers you have allowed can still ring. Manage hidden numbers in your phone app. Settings are now grouped in tabs.

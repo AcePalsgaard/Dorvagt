@@ -16,7 +16,6 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
@@ -38,6 +37,8 @@ class MainActivity : BaseActivity() {
     private lateinit var activateBtn: TextView
     private lateinit var numberField: EditText
     private lateinit var result: LinearLayout
+    private lateinit var master: Switch
+    private lateinit var unsaved: Switch
     private var health: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,38 +54,81 @@ class MainActivity : BaseActivity() {
         statusDot = View(this).apply { background = round(c(R.color.text_lo), 99f) }
         statusRow.addView(statusDot, LinearLayout.LayoutParams(px(10), px(10)).apply { rightMargin = px(12) })
         statusTitle = text("", 17f, c(R.color.text), bold = true)
-        statusRow.addView(statusTitle)
+        statusRow.addView(statusTitle, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        val prefs = Api.prefs(this)
+        master = Switch(this).apply {
+            minHeight = px(48)
+            contentDescription = getString(R.string.filter_master)
+            isChecked = prefs.getBoolean(ScreeningService.ENABLED, true)
+            setOnCheckedChangeListener { _, on ->
+                prefs.edit().putBoolean(ScreeningService.ENABLED, on).apply()
+                showRoleState()
+            }
+        }
+
         status.addView(statusRow)
         statusSub = text("", 13f, c(R.color.text_2)).apply { setPadding(px(22), px(4), 0, 0) }
         status.addView(statusSub)
         activateBtn = primaryButton(getString(R.string.activate)) { requestRole() }
         status.addView(activateBtn, lp(top = 14))
+        status.addView(divider())
+        unsaved = Switch(this).apply {
+            contentDescription = getString(R.string.block_unsaved)
+            setTextColor(c(R.color.text))
+            minHeight = px(48)
+            switchPadding = px(12)
+            isChecked = prefs.getBoolean(ScreeningService.BLOCK_UNSAVED, false)
+            setOnClickListener {
+                if (!isChecked) {
+                    prefs.edit().putBoolean(ScreeningService.BLOCK_UNSAVED, false).apply()
+                } else {
+                    isChecked = false
+                    android.app.AlertDialog.Builder(this@MainActivity)
+                        .setTitle(R.string.block_unsaved)
+                        .setMessage(R.string.unsaved_warning)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.block) { _, _ ->
+                            prefs.edit().putBoolean(ScreeningService.BLOCK_UNSAVED, true).apply()
+                            isChecked = true
+                        }.show()
+                }
+            }
+        }
+        val controls = LinearLayout(this)
+        fun control(icon: Int, label: Int, action: View) {
+            val tile = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                tooltipText = getString(label)
+                background = round(c(R.color.section), 14f)
+                setPadding(0, px(10), 0, 0)
+                addView(android.widget.ImageView(context).apply {
+                    setImageResource(icon)
+                    setOnClickListener { if (action.isEnabled) action.performClick() }
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    tooltipText = getString(label)
+                }, LinearLayout.LayoutParams(px(44), px(44)))
+                action.tooltipText = getString(label)
+                addView(action, LinearLayout.LayoutParams(WRAP_CONTENT, px(48)))
+            }
+            controls.addView(tile, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
+                setMargins(px(3), 0, px(3), 0)
+            })
+        }
+        control(R.drawable.ic_call_power, R.string.filter_master, master)
+        control(R.drawable.ic_call_stranger, R.string.block_unsaved, unsaved)
+        control(R.drawable.ic_call_hidden, R.string.hidden_settings, android.widget.ImageButton(this).apply {
+            setImageResource(R.drawable.ic_call_external)
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            minimumWidth = px(48)
+            contentDescription = getString(R.string.hidden_settings)
+            setOnClickListener {
+                val pkg = getSystemService(android.telecom.TelecomManager::class.java).defaultDialerPackage
+                if (!Conflicts.openDialer(this@MainActivity, pkg)) startActivity(Intent(this@MainActivity, ConflictsActivity::class.java))
+            }
+        })
+        status.addView(controls, lp())
         col.addView(status, lp(top = 8))
-
-        val other = card()
-        other.addView(text(getString(R.string.cf_sub), 14f, c(R.color.text_2)))
-        other.addView(secondaryButton(getString(R.string.cf_btn), c(R.color.accent)) {
-            startActivity(Intent(this, ConflictsActivity::class.java))
-        }, lp(top = 12))
-        col.addView(other, lp(top = 12))
-
-        // What the app does: illustration, two lines, and the walkthrough.
-        val what = card()
-        val whatRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        whatRow.addView(ImageView(this).apply { setImageResource(R.mipmap.ic_launcher) },
-            LinearLayout.LayoutParams(px(64), px(64)).apply { rightMargin = px(14) })
-        val whatText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        whatText.addView(text(getString(R.string.what_title), 16f, c(R.color.text), bold = true))
-        whatText.addView(text(getString(R.string.what_body), 14f, c(R.color.text_2)), lp(top = 4))
-        whatRow.addView(whatText, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-        what.addView(whatRow)
-        what.addView(secondaryButton(getString(R.string.sim_title), c(R.color.accent)) {
-            startActivity(Intent(this, SimulateActivity::class.java))
-        }, lp(top = 12))
-        what.addView(secondaryButton(getString(R.string.how_btn), c(R.color.accent)) {
-            startActivity(Intent(this, HowActivity::class.java))
-        }, lp(top = 14))
-        col.addView(what, lp(top = 12))
 
         // Lookup
         col.addView(sectionLabel(getString(R.string.lookup_section)))
@@ -108,13 +152,9 @@ class MainActivity : BaseActivity() {
         lookup.addView(result, lp(top = 4))
         col.addView(lookup)
 
-        col.addView(sectionLabel(getString(R.string.history_title)))
-        val hist = card()
-        hist.addView(text(getString(R.string.history_sub), 14f, c(R.color.text_2)))
-        hist.addView(secondaryButton(getString(R.string.history_btn), c(R.color.accent)) {
+        col.addView(secondaryButton(getString(R.string.history_btn), c(R.color.accent)) {
             startActivity(Intent(this, HistoryActivity::class.java))
         }, lp(top = 12))
-        col.addView(hist)
     }
 
     override fun onResume() {
@@ -130,6 +170,16 @@ class MainActivity : BaseActivity() {
 
     private fun showRoleState() {
         val held = roleManager().isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
+        unsaved.isEnabled = master.isChecked
+        unsaved.alpha = if (master.isChecked) 1f else 0.45f
+        if (!master.isChecked) {
+            statusTitle.text = getString(R.string.filter_paused)
+            statusDot.background = round(c(R.color.text_lo), 99f)
+            statusSub.visibility = View.GONE
+            activateBtn.visibility = View.GONE
+            return
+        }
+        statusSub.visibility = View.VISIBLE
         statusTitle.text = getString(if (held) R.string.status_active else R.string.status_inactive)
         statusDot.background = round(c(if (held) R.color.ok else R.color.warn), 99f)
         activateBtn.visibility = if (held) View.GONE else View.VISIBLE

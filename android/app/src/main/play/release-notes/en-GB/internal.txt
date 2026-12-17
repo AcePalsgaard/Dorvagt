@@ -1,1 +1,1 @@
-New icon and English name. The app is now called Call Bouncer in English and Dørvagt in Danish.
+A simpler home screen with quick controls. Pause screening or turn on Contacts only. Numbers you have allowed can still ring. Manage hidden numbers in your phone app. Settings are now grouped in tabs.

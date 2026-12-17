@@ -19,7 +19,8 @@ class SettingsActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val p = Api.prefs(this)
-        page(getString(R.string.menu_settings)) { col ->
+        page(getString(R.string.menu_settings)) { root ->
+            val (col, messages, general, help) = tabs(root, R.string.tab_calls, R.string.tab_sms, R.string.tab_app, R.string.tab_help)
             col.addView(sectionLabel(getString(R.string.calls_section)))
             val calls = card()
             val rejectRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -34,13 +35,17 @@ class SettingsActivity : BaseActivity() {
             calls.addView(rejectRow)
             col.addView(calls)
 
+            col.addView(secondaryButton(getString(R.string.cf_title), c(R.color.accent)) {
+                startActivity(android.content.Intent(this, ConflictsActivity::class.java))
+            }, lp(top = 10))
+
             val imp = card()
             imp.addView(linkRow(getString(R.string.import_title), getString(R.string.import_sub)) {
                 startActivity(android.content.Intent(this, ImportActivity::class.java))
             })
             col.addView(imp, lp(top = 10))
 
-            col.addView(sectionLabel(getString(R.string.sms_section)))
+            messages.addView(sectionLabel(getString(R.string.sms_section)))
             val sms = card()
             sms.addView(text(getString(R.string.sms_explain),
                 13f, c(R.color.text_2)))
@@ -63,11 +68,11 @@ class SettingsActivity : BaseActivity() {
                 smsField.setText(Sms.defaultText(this))
             }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { leftMargin = px(5) })
             sms.addView(smsRow, lp(top = 8))
-            col.addView(sms)
+            messages.addView(sms)
 
             // In-app language (Android 13+; older phones follow the phone's language).
             if (Build.VERSION.SDK_INT >= 33) {
-                col.addView(sectionLabel(getString(R.string.lang_section)))
+                general.addView(sectionLabel(getString(R.string.lang_section)))
                 val lang = card()
                 val lm = getSystemService(LocaleManager::class.java)
                 val current = lm.applicationLocales.takeIf { !it.isEmpty }?.get(0)?.language ?: ""
@@ -85,19 +90,35 @@ class SettingsActivity : BaseActivity() {
                     })
                 }
                 lang.addView(group)
-                col.addView(lang)
+                general.addView(lang)
             }
 
-            if (Api.devMode(this)) {
-                col.addView(sectionLabel(getString(R.string.dev_section)))
-                val dev = card()
-                dev.addView(linkRow(getString(R.string.sim_title), getString(R.string.sim_sub)) {
-                    startActivity(android.content.Intent(this, SimulateActivity::class.java))
-                })
-                col.addView(dev)
-            }
+            help.addView(secondaryButton(getString(R.string.how_btn), c(R.color.accent)) {
+                startActivity(android.content.Intent(this, HowActivity::class.java))
+            }, lp(top = 10))
+            help.addView(secondaryButton(getString(R.string.sim_title), c(R.color.accent)) {
+                startActivity(android.content.Intent(this, SimulateActivity::class.java))
+            }, lp(top = 10))
 
-            col.addView(sectionLabel(getString(R.string.server)))
+            // 5. Opt-in statistics
+            help.addView(sectionLabel(getString(R.string.cf_s_stats)))
+            val st = card()
+            val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+            val t = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            t.addView(text(getString(R.string.cf_stats_title), 16f, c(R.color.text)))
+            t.addView(text(getString(R.string.cf_stats_sub, host()), 13f, c(R.color.text_2)))
+            row.addView(t, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            row.addView(Switch(this).apply {
+                isChecked = Conflicts.enabled(this@SettingsActivity)
+                setOnCheckedChangeListener { _, on ->
+                    Api.prefs(this@SettingsActivity).edit().putBoolean("share_stats", on).apply()
+                    if (on) Conflicts.report(this@SettingsActivity, force = true)
+                }
+            })
+            st.addView(row)
+            help.addView(st)
+
+            general.addView(sectionLabel(getString(R.string.server)))
             val server = card()
             val serverValue = text(host(), 13f, c(R.color.text_2))
             val advanced = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
@@ -130,7 +151,7 @@ class SettingsActivity : BaseActivity() {
                 advanced.visibility = View.GONE
             }, lp(top = 12))
             server.addView(advanced)
-            col.addView(server)
+            general.addView(server)
         }
     }
 

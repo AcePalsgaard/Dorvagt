@@ -11,6 +11,17 @@ object Contacts {
     fun allowed(ctx: Context) =
         ctx.checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
 
+    // Without READ_CONTACTS, Telecom already excludes contacts from screening.
+    // If contact lookup fails, err on the side of letting the call through.
+    fun skipScreening(ctx: Context, number: String): Boolean {
+        if (!allowed(ctx)) return false
+        val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number))
+        return runCatching {
+            ctx.contentResolver.query(uri, arrayOf(ContactsContract.PhoneLookup._ID), null, null, null)
+                ?.use { it.moveToFirst() } ?: true
+        }.getOrDefault(true)
+    }
+
     fun name(ctx: Context, number: String): String? {
         if (!allowed(ctx) || number.isBlank()) return null
         return try {

@@ -6,14 +6,14 @@ import android.view.Gravity
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.LinearLayout
 
-/** "Sådan virker appen": four numbered steps, from the call to the SMS button. */
+/** Call types followed by the screening steps. */
 class HowActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         page(getString(R.string.how_title)) { col ->
+            col.addView(callGuide(), lp(top = 8))
             val steps = listOf(
-                R.string.how1_t to R.string.how1_b,
                 R.string.how2_t to R.string.how2_b,
                 R.string.how3_t to R.string.how3_b,
                 R.string.how4_t to R.string.how4_b,

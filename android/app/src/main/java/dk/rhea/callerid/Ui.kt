@@ -77,7 +77,7 @@ abstract class BaseActivity : Activity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         if (!isRoot) return false
-        menu.add(0, MENU_SETTINGS, 0, R.string.menu_settings)
+        menu.add(0, MENU_SETTINGS, 0, R.string.menu_settings).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         menu.add(0, MENU_ACCOUNT, 1, R.string.menu_account)
         menu.add(0, MENU_ABOUT, 2, R.string.menu_about)
         return true
@@ -120,6 +120,72 @@ abstract class BaseActivity : Activity() {
         orientation = LinearLayout.VERTICAL
         background = box(c(R.color.card), c(R.color.border), 14f)
         setPadding(px(16), px(16), px(16), px(16))
+    }
+
+    private var selectedTab = 0
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        selectedTab = savedInstanceState?.getInt("selectedTab") ?: 0
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt("selectedTab", selectedTab)
+        super.onSaveInstanceState(outState)
+    }
+
+    protected fun tabs(parent: LinearLayout, vararg titles: Int): List<LinearLayout> {
+        val strip = LinearLayout(this).apply { background = round(c(R.color.section), 12f) }
+        parent.addView(strip, lp(top = 6))
+        val panels = titles.map {
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                parent.addView(this, lp(top = 8))
+            }
+        }
+        fun select(index: Int) {
+            selectedTab = index
+            panels.forEachIndexed { i, panel ->
+                val active = i == index
+                panel.visibility = if (active) View.VISIBLE else View.GONE
+                (strip.getChildAt(i) as TextView).apply {
+                    isSelected = active
+                    background = if (active) round(c(R.color.accent_dim), 12f) else null
+                    setTextColor(c(if (active) R.color.accent else R.color.text_2))
+                }
+            }
+        }
+        titles.forEachIndexed { i, title ->
+            strip.addView(text(getString(title), 14f, c(R.color.text), bold = true).apply {
+                gravity = Gravity.CENTER
+                minHeight = px(48)
+                setOnClickListener { select(i) }
+            }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        }
+        select(selectedTab.coerceIn(panels.indices))
+        return panels
+    }
+
+    protected fun callGuide() = card().apply {
+        fun entry(icon: Int, title: Int, detail: Int) {
+            val row = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+            row.addView(android.widget.ImageView(context).apply {
+                setImageResource(icon)
+                background = round(c(R.color.accent_dim), 99f)
+                setPadding(px(8), px(8), px(8), px(8))
+            }, LinearLayout.LayoutParams(px(42), px(42)).apply { marginEnd = px(12) })
+            row.addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(text(getString(title), 16f, c(R.color.text), bold = true))
+                addView(text(getString(detail), 14f, c(R.color.text_2)))
+            }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            addView(row)
+        }
+        entry(R.drawable.ic_call_contact, R.string.call_saved, R.string.call_rings)
+        addView(divider())
+        entry(R.drawable.ic_call_lookup, R.string.call_visible, R.string.call_check)
+        addView(divider())
+        entry(R.drawable.ic_call_hidden, R.string.call_hidden, R.string.call_phone)
     }
 
     protected fun divider() = View(this).apply {

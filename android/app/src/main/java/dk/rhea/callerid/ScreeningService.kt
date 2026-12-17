@@ -13,8 +13,8 @@ import kotlin.concurrent.thread
 /**
  * Asks the local callerid API before the phone rings.
  * spam -> reject (or silence, if "reject" is off); suspicious -> ring + warning notification;
- * safe/unknown/API down -> ring normally (fail open).
- * Android only sends calls from numbers that are NOT in contacts here.
+ * Contacts only rejects unsaved numbers unless explicitly approved. Lookup failures ring.
+ * With contacts permission, saved numbers must be excluded locally.
  */
 class ScreeningService : CallScreeningService() {
 
@@ -24,18 +24,32 @@ class ScreeningService : CallScreeningService() {
             return
         }
         val number = details.handle?.schemeSpecificPart
-        if (number.isNullOrBlank()) { // withheld number
+        if (number.isNullOrBlank() || !Api.prefs(this).getBoolean(ENABLED, true)) {
             respondToCall(details, CallResponse.Builder().build())
             return
         }
         // Must answer within ~5 s; API timeout is 3 s.
         thread {
+            if (Contacts.skipScreening(this, number)) {
+                respondToCall(details, CallResponse.Builder().build())
+                return@thread
+            }
             val v = try {
                 Api.lookup(this, number)
             } catch (e: Exception) {
                 Log.w(TAG, "lookup failed: $e")
                 AppLog.w(this, "screen", "lookup failed: $e")
                 null
+            }
+            val prefs = Api.prefs(this)
+            if (!prefs.getBoolean(ENABLED, true)) {
+                respondToCall(details, CallResponse.Builder().build())
+                return@thread
+            }
+            if (rejectUnsaved(prefs.getBoolean(BLOCK_UNSAVED, false), v?.verdict, v?.reason)) {
+                respondToCall(details, CallResponse.Builder().setDisallowCall(true)
+                    .setRejectCall(true).setSkipCallLog(false).setSkipNotification(false).build())
+                return@thread
             }
             val b = CallResponse.Builder()
             when (v?.verdict) {
@@ -60,6 +74,8 @@ class ScreeningService : CallScreeningService() {
     }
 
     companion object {
+        const val ENABLED = "screening_enabled"
+        const val BLOCK_UNSAVED = "block_unsaved"
         private const val TAG = "CallerID"
         private const val CHANNEL = "screening"
 

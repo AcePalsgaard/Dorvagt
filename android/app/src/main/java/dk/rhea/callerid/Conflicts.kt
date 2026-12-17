@@ -17,14 +17,11 @@ import org.json.JSONObject
 object Conflicts {
     /** Known caller-ID / blocker apps (also listed in the manifest <queries>). */
     val KNOWN = listOf("com.truecaller", "com.hiya.star", "com.callapp.contacts", "com.eyecon.global", "com.mrnumber.blocker")
-    /** Dialers with a built-in spam/caller-ID filter that the user can switch off. */
-    val FILTERING_DIALERS = setOf("com.google.android.dialer", "com.samsung.android.dialer", "com.truecaller")
 
     data class App(val pkg: String, val label: String)
     data class Result(
         val roleHeld: Boolean,
         val dialer: App?,
-        val dialerHasFilter: Boolean,
         val others: List<App>,
         val unknownScreening: Int,
     )
@@ -44,13 +41,13 @@ object Conflicts {
             pm.queryIntentServices(Intent("android.telecom.CallScreeningService"), 0)
         }.getOrDefault(emptyList()).map { it.serviceInfo.packageName }
             .filter { it != ctx.packageName && it != dpkg && others.none { o -> o.pkg == it } }.distinct()
-        return Result(held, dialer, dpkg in FILTERING_DIALERS, others, svc.size)
+        return Result(held, dialer, others, svc.size)
     }
 
     // ---- where to send the user ----
 
-    fun dialerSettings(ctx: Context) = runCatching {
-        ctx.startActivity(Intent("android.telecom.action.SHOW_CALL_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    fun openDialer(ctx: Context, pkg: String?) = runCatching {
+        ctx.startActivity(Intent(Intent.ACTION_DIAL).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }.isSuccess
 
     fun appInfo(ctx: Context, pkg: String) = ctx.startActivity(
@@ -59,7 +56,6 @@ object Conflicts {
     fun blockedNumbers(ctx: Context) = runCatching {
         ctx.startActivity(ctx.getSystemService(TelecomManager::class.java).createManageBlockedNumbersIntent())
     }.isSuccess
-
     // ---- opt-in anonymous report ----
 
     fun enabled(ctx: Context) = Api.prefs(ctx).getBoolean("share_stats", false)
