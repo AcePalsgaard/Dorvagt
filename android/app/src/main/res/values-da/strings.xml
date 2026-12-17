@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Dørvagt</string>
     <string name="tagline">Spamfilter for opkald fra ukendte numre</string>
     <string name="menu_settings">Indstillinger</string>
     <string name="menu_account">Konto</string>

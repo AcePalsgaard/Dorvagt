@@ -25,6 +25,19 @@ CREATE TABLE IF NOT EXISTS call_log (
 );
 CREATE INDEX IF NOT EXISTS ix_call_log_e164_ts ON call_log (e164, ts);
 CREATE INDEX IF NOT EXISTS ix_call_log_ts ON call_log (ts);
+
+-- Opt-in, anonymous phone-setup reports (no number, no device id, no IP, no installation id).
+CREATE TABLE IF NOT EXISTS env_report (
+    id         BIGSERIAL PRIMARY KEY,
+    ts         TIMESTAMPTZ NOT NULL DEFAULT now(),
+    app_ver    TEXT,
+    sdk        INT,
+    maker      TEXT,
+    dialer     TEXT,       -- known dialer package, else 'other'
+    role_held  BOOLEAN,
+    others     TEXT[]      -- known competing apps found, plus 'other' for unknown screening apps
+);
+CREATE INDEX IF NOT EXISTS ix_env_report_ts ON env_report (ts);
 """
 
 # Burst = many calls from one number in a short time (robocall / pressure tactics).
@@ -80,8 +93,25 @@ class CallLog:
         self._run(ins)
 
     def _purge(self, c) -> int:
+        c.execute("DELETE FROM env_report WHERE ts < now() - make_interval(days => %s)", (config.LOG_DAYS,))
         return c.execute("DELETE FROM call_log WHERE ts < now() - make_interval(days => %s)",
                          (config.LOG_DAYS,)).rowcount
+
+    def add_env(self, r: dict):
+        return self._run(lambda c: c.execute(
+            "INSERT INTO env_report (app_ver, sdk, maker, dialer, role_held, others) VALUES (%s,%s,%s,%s,%s,%s)",
+            (r["app_ver"], r["sdk"], r["maker"], r["dialer"], r["role_held"], r["others"])).rowcount)
+
+    def env_summary(self) -> dict | None:
+        def f(c):
+            n = c.execute("SELECT count(*) AS n FROM env_report").fetchone()["n"]
+            by = lambda col: {str(x["k"]): x["n"] for x in c.execute(
+                f"SELECT {col} AS k, count(*) AS n FROM env_report GROUP BY 1 ORDER BY 2 DESC").fetchall()}
+            others = {x["k"]: x["n"] for x in c.execute(
+                "SELECT u AS k, count(*) AS n FROM env_report, unnest(others) u GROUP BY 1 ORDER BY 2 DESC").fetchall()}
+            return {"reports": n, "dialer": by("dialer"), "maker": by("maker"), "role_held": by("role_held"),
+                    "others": others, "sdk": by("sdk")}
+        return self._run(f)
 
     def forget(self, e164: str) -> int | None:
         """GDPR erasure (art. 17): delete every logged call from one number."""

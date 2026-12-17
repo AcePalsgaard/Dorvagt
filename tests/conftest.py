@@ -41,7 +41,7 @@ def pg_client(client, monkeypatch):
     from callerid import calllog
     with psycopg.connect(dsn, autocommit=True) as c:
         c.execute(calllog.SCHEMA)
-        c.execute("TRUNCATE call_log")
+        c.execute("TRUNCATE call_log, env_report")
     monkeypatch.setattr(config, "PG_DSN", dsn)
     monkeypatch.setattr(app_mod, "_log", None)
     yield client

@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:05,900
+Tap Demo on the home screen. No sign-in is needed.
+
+2
+00:00:06,000 --> 00:00:11,900
+Choose one of the four offline examples.
+
+3
+00:00:12,000 --> 00:00:17,900
+With rejection enabled, a spam call would be blocked.
+
+4
+00:00:18,000 --> 00:00:23,900
+A suspicious call would ring with a warning.
+
+5
+00:00:24,000 --> 00:00:29,900
+A safe number would ring normally.
+
+6
+00:00:30,000 --> 00:00:35,900
+An unknown number would also ring normally.

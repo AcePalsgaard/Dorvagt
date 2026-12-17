@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:05,900
+Tryk på Demo på forsiden. Du behøver ikke logge ind.
+
+2
+00:00:06,000 --> 00:00:11,900
+Vælg et af de fire eksempler. De virker offline.
+
+3
+00:00:12,000 --> 00:00:17,900
+Spam ville blive afvist, når blokering er slået til.
+
+4
+00:00:18,000 --> 00:00:23,900
+Ved et mistænkeligt opkald ville du få en advarsel.
+
+5
+00:00:24,000 --> 00:00:29,900
+Et sikkert nummer ville ringe normalt.
+
+6
+00:00:30,000 --> 00:00:35,900
+Et ukendt nummer ville også ringe normalt.

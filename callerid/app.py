@@ -214,6 +214,62 @@ def calls(limit: int = Query(50, ge=1, le=1000)):
     return [{**r, "ts": r["ts"].isoformat()} for r in rows]
 
 
+@app.delete("/me")
+def delete_me(owner: str = Depends(require_app)):
+    """In-app "delete my data" (GDPR art. 17): this installation's block and allow lists.
+    Call log and setup reports are not linked to an installation, so they cannot be selected here
+    (they are deleted automatically after config.LOG_DAYS). The shared legacy list is never touched."""
+    if owner == db.LEGACY:
+        return {"blocked": 0, "allowed": 0}
+    con = get_con()
+    out = {}
+    for t, k in (("blocklist", "blocked"), ("allowlist", "allowed")):
+        out[k] = con.execute(f"DELETE FROM {t} WHERE owner=?", (owner,)).rowcount
+    con.commit()
+    return out
+
+
+KNOWN_DIALERS = {"com.google.android.dialer", "com.samsung.android.dialer", "com.android.dialer",
+                 "com.truecaller", "com.miui.voip", "com.oneplus.dialer", "com.sec.android.app.dialertab"}
+KNOWN_OTHERS = {"com.truecaller", "com.hiya.star", "com.callapp.contacts", "com.eyecon.global",
+                "com.mrnumber.blocker", "other"}
+
+
+class EnvReport(BaseModel):
+    app_ver: str = ""
+    sdk: int = 0
+    maker: str = ""
+    dialer: str = ""
+    role_held: bool = False
+    others: list[str] = []
+
+
+@app.post("/telemetry/env")
+def telemetry_env(r: EnvReport, owner: str = Depends(require_app)):
+    """Opt-in anonymous setup report. Values are whitelisted/clamped so nothing identifying can be stored."""
+    clean = {
+        "app_ver": re.sub(r"[^0-9A-Za-z.\-]", "", r.app_ver)[:12],
+        "sdk": r.sdk if 21 <= r.sdk <= 99 else 0,
+        "maker": re.sub(r"[^a-z0-9]", "", r.maker.lower())[:20],
+        "dialer": r.dialer if r.dialer in KNOWN_DIALERS else "other",
+        "role_held": r.role_held,
+        "others": sorted({o for o in r.others if o in KNOWN_OTHERS}),
+    }
+    cl = get_log()
+    if cl is None or cl.add_env(clean) is None:
+        raise HTTPException(503, "unavailable")
+    return {"ok": True}
+
+
+@app.get("/env-stats", dependencies=[Depends(require_key)])
+def env_stats():
+    cl = get_log()
+    s = cl.env_summary() if cl else None
+    if s is None:
+        raise HTTPException(503, "unavailable")
+    return s
+
+
 @app.delete("/calls/{number}", dependencies=[Depends(require_key)])
 def forget_calls(number: str):
     """GDPR erasure request: delete a number's call log (lists are separate: DELETE /block|/allow)."""
